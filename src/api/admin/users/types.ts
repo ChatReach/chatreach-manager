@@ -1,3 +1,10 @@
+export type UserLocale = 'en' | 'nl';
+
+export const USER_LOCALE_LABELS: Record<UserLocale, string> = {
+  en: 'English',
+  nl: 'Dutch',
+};
+
 export interface AdminUserTenant {
   id: string;
   name: string;
@@ -9,6 +16,7 @@ export interface AdminUser {
   firstname: string;
   email: string;
   is_admin: boolean;
+  locale: UserLocale;
   profile_photo_url?: string;
   created_at: string;
 
@@ -46,6 +54,7 @@ export interface UpdateUserPayload {
   lastname?: string;
   email?: string;
   phone_number?: string | null;
+  locale?: UserLocale;
   /** True keeps the user subscribed; false stamps marketing_unsubscribed_at. */
   marketing_emails?: boolean;
 }

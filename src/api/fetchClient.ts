@@ -45,6 +45,8 @@ export const fetchClient = async <T = unknown>(url: string, options: FetchOption
   const isFormData = body instanceof FormData;
   const requestHeaders: Record<string, string> = {
     Accept: 'application/json',
+    // The admin panel is English-only, so keep API messages English whatever the browser language is.
+    'Accept-Language': 'en',
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     'X-Tenant': xTenant,
     'X-Requested-With': 'XMLHttpRequest',

@@ -5,7 +5,13 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { getUserPersonalData, sendPasswordResetEmail, updateUser } from '@/api/admin/users';
-import type { AdminUser, UpdateUserPayload, UserPersonalData } from '@/api/admin/users/types';
+import {
+  type AdminUser,
+  type UpdateUserPayload,
+  type UserLocale,
+  type UserPersonalData,
+  USER_LOCALE_LABELS,
+} from '@/api/admin/users/types';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -32,6 +38,7 @@ type Inputs = {
   lastname: string;
   email: string;
   phone_number: string;
+  locale: UserLocale;
   marketing_emails: boolean;
 };
 
@@ -69,6 +76,7 @@ export function EditUserDialog({ open, onOpenChange, user, onChanged }: Props) {
           lastname: data.lastname,
           email: user.email,
           phone_number: data.phone_number ?? '',
+          locale: user.locale,
           marketing_emails: subscribedToMarketing,
         });
       })
@@ -92,6 +100,7 @@ export function EditUserDialog({ open, onOpenChange, user, onChanged }: Props) {
       ...(data.phone_number !== (personalData.phone_number ?? '') && {
         phone_number: data.phone_number || null,
       }),
+      ...(data.locale !== user.locale && { locale: data.locale }),
       ...(data.marketing_emails !== subscribedToMarketing && {
         marketing_emails: data.marketing_emails,
       }),
@@ -181,6 +190,24 @@ export function EditUserDialog({ open, onOpenChange, user, onChanged }: Props) {
           <div className="flex flex-col gap-2">
             <Label htmlFor="phone_number">Phone number</Label>
             <Input id="phone_number" placeholder="+31612345678" {...register('phone_number')} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="locale">Language</Label>
+            <select
+              id="locale"
+              className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm focus-visible:ring-1 focus-visible:outline-none"
+              {...register('locale')}
+            >
+              {Object.entries(USER_LOCALE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <p className="text-muted-foreground text-xs">
+              The language of the app for this user.
+            </p>
           </div>
 
           <div className="flex items-center gap-2">

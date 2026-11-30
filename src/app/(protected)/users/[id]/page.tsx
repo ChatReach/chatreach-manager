@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
 import { getUser, getUserPersonalData } from '@/api/admin/users';
-import type { AdminUser } from '@/api/admin/users/types';
+import { type AdminUser, USER_LOCALE_LABELS } from '@/api/admin/users/types';
 import { EditUserDialog } from './EditUserDialog';
 import { ImpersonateDialog } from '@/components/ImpersonateDialog';
 import { RevealGate } from '@/components/RevealGate';
@@ -134,6 +134,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 ? `Unsubscribed on ${formatDate(user.marketing_unsubscribed_at)}`
                 : 'Subscribed'
             } />
+            <DetailRow label="Language" value={USER_LOCALE_LABELS[user.locale] ?? user.locale} />
             <DetailRow label="Admin" value={user.is_admin ? 'Yes' : 'No'} />
             <DetailRow label="User ID" value={
               <span className="font-mono text-xs">{user.id}</span>
