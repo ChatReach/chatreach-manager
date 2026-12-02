@@ -4,10 +4,7 @@ import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { disableTwoFactor } from '@/api/auth';
 import { getUser, updateUser } from '@/api/auth/user';
-import DisableTwoFactorDialog from '@/components/settings/security/DisableTwoFactorDialog';
-import EnableTwoFactorDialog from '@/components/settings/security/EnableTwoFactorDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -29,8 +26,6 @@ type PasswordInputs = {
 
 const ProfilePage = () => {
   const { user, setUser } = useUser();
-  const [isDisableDialogOpen, setIsDisableDialogOpen] = useState(false);
-  const [isDisablingTwoFactor, setIsDisablingTwoFactor] = useState(false);
 
   const {
     formState: { errors: accountErrors, isSubmitting: isSavingAccount },
@@ -101,20 +96,6 @@ const ProfilePage = () => {
       toast.success('Password updated successfully.');
     } catch (error) {
       toast.error((error as Error)?.message || 'Failed to update password.');
-    }
-  };
-
-  const handleDisableTwoFactor = async () => {
-    setIsDisablingTwoFactor(true);
-    try {
-      await disableTwoFactor();
-      await refreshUser();
-      toast.success('Two-factor authentication has been disabled');
-      setIsDisableDialogOpen(false);
-    } catch (error) {
-      toast.error((error as Error)?.message || 'Failed to disable two-factor authentication');
-    } finally {
-      setIsDisablingTwoFactor(false);
     }
   };
 
@@ -248,33 +229,17 @@ const ProfilePage = () => {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-muted-foreground text-sm">
-            Add an extra layer of security to your account by requiring a verification code in addition to your
-            password when signing in.
+            Admin accounts must use two-factor authentication to sign in to the manager. You can set it up and manage
+            your recovery codes in your ChatReach account settings.
           </p>
 
-          <div className="flex items-center gap-3">
+          <div>
             {user?.two_factor_enabled ? (
-              <>
-                <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">
-                  Enabled
-                </span>
-                <Button variant="destructive" onClick={() => setIsDisableDialogOpen(true)}>
-                  Disable
-                </Button>
-                <DisableTwoFactorDialog
-                  open={isDisableDialogOpen}
-                  onOpenChange={setIsDisableDialogOpen}
-                  onDisable={() => void handleDisableTwoFactor()}
-                  isDisabling={isDisablingTwoFactor}
-                />
-              </>
+              <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">Enabled</span>
             ) : (
-              <>
-                <span className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-medium">
-                  Not enabled
-                </span>
-                <EnableTwoFactorDialog trigger={<Button>Activate</Button>} onEnabled={refreshUser} />
-              </>
+              <span className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-medium">
+                Not enabled
+              </span>
             )}
           </div>
         </CardContent>

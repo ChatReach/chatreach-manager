@@ -4,11 +4,7 @@ export const API_ROUTES = {
     LOGIN: '/admin/auth/login',
     LOGOUT: '/admin/auth/logout',
     USER: '/admin/auth/user',
-    TWO_FACTOR_ENABLE: '/admin/auth/2fa/enable',
-    TWO_FACTOR_CONFIRM: '/admin/auth/2fa/confirm',
     TWO_FACTOR_VERIFY: '/admin/auth/2fa/verify',
-    TWO_FACTOR_DISABLE: '/admin/auth/2fa/disable',
-    TWO_FACTOR_RECOVERY_CODES: '/admin/auth/2fa/recovery-codes',
   },
   ADMIN: {
     USERS: '/admin/users',
