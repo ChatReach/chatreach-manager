@@ -29,6 +29,7 @@ import { APP_ROUTES } from '@/constants/routes';
 import { BetaAccessCard } from './BetaAccessCard';
 import { BusinessAccountSpendingCard } from './BusinessAccountSpendingCard';
 import { EditWorkspaceDialog } from './EditWorkspaceDialog';
+import { IntegrationsCard } from './IntegrationsCard';
 import { ManageSubscriptionDialog } from './ManageSubscriptionDialog';
 import { ManageTrialDialog } from './ManageTrialDialog';
 import { OnboardingAnswersCard } from './OnboardingAnswersCard';
@@ -47,7 +48,7 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
   );
 }
 
-const TABS = ['overview', 'subscription', 'whatsapp', 'members'] as const;
+const TABS = ['overview', 'subscription', 'whatsapp', 'integrations', 'members'] as const;
 
 type Tab = (typeof TABS)[number];
 
@@ -138,6 +139,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="subscription">Subscription</TabsTrigger>
           <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
+          <TabsTrigger value="integrations">Integrations</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
         </TabsList>
 
@@ -264,6 +266,10 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
           />
 
         </div>
+        </TabsContent>
+
+        <TabsContent value="integrations">
+          <IntegrationsCard tenantId={tenant.id} />
         </TabsContent>
 
         <TabsContent value="members">

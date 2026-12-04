@@ -92,6 +92,41 @@ export interface TenantActivity {
   messages_received_30d: number;
 }
 
+export type IntegrationType = 'shopify' | 'zapier' | 'calendly';
+
+export type IntegrationStatus = 'connected' | 'error';
+
+interface TenantIntegrationBase {
+  id: string;
+  name: string;
+  status: IntegrationStatus;
+  connected_at: string | null;
+  expires_at: string | null;
+  refresh_token_expires_at: string | null;
+  installed_via_app_store: boolean;
+  shopify_billing_disabled_at: string | null;
+  created_at: string;
+}
+
+export type TenantIntegration = TenantIntegrationBase &
+  (
+    | {
+        type: 'shopify';
+        account: { shop: string; sync_contacts: boolean; contacts_count: number };
+      }
+    | {
+        type: 'calendly';
+        account: {
+          name: string | null;
+          email: string | null;
+          avatar_url: string | null;
+          timezone: string | null;
+          last_synced_at: string | null;
+        };
+      }
+    | { type: 'zapier'; account: { api_key_last_four: string | null } }
+  );
+
 export interface TenantUsage {
   /** Without a plan the workspace can't add anything that has a limit. */
   has_plan: boolean;
