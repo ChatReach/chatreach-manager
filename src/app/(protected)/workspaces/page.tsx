@@ -10,6 +10,7 @@ import SearchInput from '@/components/common/SearchInput';
 import SortableHead, { sortParam, type Sort } from '@/components/common/SortableHead';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { BETA_ACCESS_ENABLED, BETA_ACCESS_STATUS_BADGE } from '@/lib/betaAccess';
+import { deletionReasonLabel } from '@/lib/deletionReason';
 import { formatDateTime } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -38,12 +39,12 @@ export default function WorkspacesPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort | null>(null);
-  const [showDeleted, setShowDeleted] = useState(false);
+  const [showTrashed, setShowTrashed] = useState(false);
   const debouncedSearch = useDebouncedValue(search);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, sort, showDeleted]);
+  }, [debouncedSearch, sort, showTrashed]);
 
   useEffect(() => {
     setLoading(true);
@@ -52,7 +53,7 @@ export default function WorkspacesPage() {
       'page[size]': pageSize,
       search: debouncedSearch,
       sort: sortParam(sort),
-      ...(showDeleted && { trashed: 'only' }),
+      ...(showTrashed && { trashed: 'only' }),
     })
       .then((res) => {
         setTenants(res.data);
@@ -61,7 +62,7 @@ export default function WorkspacesPage() {
       })
       .catch((err) => setError(err.message ?? 'Failed to load workspaces.'))
       .finally(() => setLoading(false));
-  }, [page, pageSize, debouncedSearch, sort, showDeleted]);
+  }, [page, pageSize, debouncedSearch, sort, showTrashed]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,12 +90,12 @@ export default function WorkspacesPage() {
           className="max-w-sm"
         />
         <Tabs
-          value={showDeleted ? 'deleted' : 'active'}
-          onValueChange={(value) => setShowDeleted(value === 'deleted')}
+          value={showTrashed ? 'trashed' : 'active'}
+          onValueChange={(value) => setShowTrashed(value === 'trashed')}
         >
           <TabsList>
             <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="deleted">Deleted</TabsTrigger>
+            <TabsTrigger value="trashed">Trashed</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -111,8 +112,8 @@ export default function WorkspacesPage() {
               {BETA_ACCESS_ENABLED && <TableHead>Beta Access</TableHead>}
               <SortableHead column="users_count" sort={sort} onSortChange={setSort} className="text-right">Users</SortableHead>
               <SortableHead column="created_at" sort={sort} onSortChange={setSort}>Created</SortableHead>
-              {showDeleted ? (
-                <SortableHead column="deleted_at" sort={sort} onSortChange={setSort}>Deleted</SortableHead>
+              {showTrashed ? (
+                <SortableHead column="deleted_at" sort={sort} onSortChange={setSort}>Trashed</SortableHead>
               ) : (
                 <TableHead />
               )}
@@ -139,8 +140,8 @@ export default function WorkspacesPage() {
               tenants.map((tenant) => (
                 <TableRow
                   key={tenant.id}
-                  className={tenant.deleted_at ? undefined : 'cursor-pointer'}
-                  onClick={tenant.deleted_at ? undefined : () => router.push(`/workspaces/${tenant.id}`)}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/workspaces/${tenant.id}`)}
                 >
                   <TableCell className="font-medium">{tenant.name}</TableCell>
                   <TableCell className="text-muted-foreground font-mono text-xs">
@@ -179,13 +180,11 @@ export default function WorkspacesPage() {
                     {formatDateTime(tenant.created_at)}
                   </TableCell>
                   {tenant.deleted_at ? (
-                    <TableCell>
-                      <span className="flex items-center gap-2 text-sm">
-                        <span className="text-muted-foreground">{formatDateTime(tenant.deleted_at)}</span>
-                        <Badge variant="outline">
-                          {tenant.deleted_for_inactivity ? 'Inactive' : 'By owner'}
-                        </Badge>
-                      </span>
+                    <TableCell className="text-sm">
+                      <div className="text-muted-foreground">{formatDateTime(tenant.deleted_at)}</div>
+                      {tenant.deletion_reason && (
+                        <Badge variant="outline">{deletionReasonLabel(tenant.deletion_reason)}</Badge>
+                      )}
                     </TableCell>
                   ) : (
                     <TableCell onClick={(e) => e.stopPropagation()}>

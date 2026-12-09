@@ -4,11 +4,13 @@ import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
-import { getUser, getUserPersonalData } from '@/api/admin/users';
+import { getUser, getUserPersonalData, restoreUser, trashUser } from '@/api/admin/users';
 import { type AdminUser, USER_LOCALE_LABELS } from '@/api/admin/users/types';
 import { EditUserDialog } from './EditUserDialog';
 import { ImpersonateDialog } from '@/components/ImpersonateDialog';
 import { RevealGate } from '@/components/RevealGate';
+import { TrashDialog } from '@/components/trash/TrashDialog';
+import { TrashedBanner } from '@/components/trash/TrashedBanner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { deletionReasonLabel } from '@/lib/deletionReason';
 import { formatDate, formatDateTime } from '@/lib/utils';
 import { APP_ROUTES } from '@/constants/routes';
 
@@ -95,8 +98,13 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
 
   if (!user) return null;
 
+  const trashed = !!user.deleted_at;
   const supportAccess = user.support_access_enabled;
   const attribution = user.signup_attribution;
+  const activeTenants = (user.tenants ?? []).filter((tenant) => !tenant.deleted_at);
+  const soloTenants = activeTenants.filter((tenant) => tenant.users_count === 1);
+  const sharedTenants = activeTenants.filter((tenant) => tenant.users_count !== 1);
+  const subscribedSoloTenant = soloTenants.find((tenant) => tenant.is_subscribed);
 
   return (
     <div className="flex flex-col gap-6">
@@ -108,12 +116,71 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         Back to Users
       </Link>
 
+      {user.deleted_at && (
+        <TrashedBanner
+          subject="user"
+          deletedAt={user.deleted_at}
+          reason={user.deletion_reason}
+          restoreNote="Workspaces that were trashed together with this user are restored too."
+          onRestore={() => restoreUser(user.id)}
+          onRestored={load}
+        />
+      )}
+
       <div className="flex items-center gap-3 flex-wrap">
         <h1 className="text-2xl font-semibold">{user.firstname}</h1>
         {user.is_admin && <Badge variant="outline">Admin</Badge>}
-        <Button variant="outline" size="sm" className="ml-auto" onClick={() => setEditOpen(true)}>
-          Edit
-        </Button>
+        {trashed && <Badge variant="destructive">Trashed</Badge>}
+        {!trashed && (
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              Edit
+            </Button>
+            {!user.is_admin && (
+              <TrashDialog
+                title={`Trash ${user.firstname}`}
+                description="The user can no longer sign in. You can restore them from the trash later."
+                warning={
+                  activeTenants.length > 0 && (
+                    <div className="flex flex-col gap-2 text-sm">
+                      {soloTenants.length > 0 && (
+                        <div>
+                          <p className="font-medium">
+                            These workspaces have no other members and are trashed too:
+                          </p>
+                          <ul className="text-muted-foreground list-disc pl-5">
+                            {soloTenants.map((tenant) => (
+                              <li key={tenant.id}>{tenant.name}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {sharedTenants.length > 0 && (
+                        <div>
+                          <p className="font-medium">
+                            These workspaces have other members and stay active:
+                          </p>
+                          <ul className="text-muted-foreground list-disc pl-5">
+                            {sharedTenants.map((tenant) => (
+                              <li key={tenant.id}>{tenant.name}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )
+                }
+                blockedReason={
+                  subscribedSoloTenant &&
+                  `The workspace ${subscribedSoloTenant.name} has an active subscription. Cancel it before trashing this user.`
+                }
+                successMessage="The user has been moved to the trash."
+                onConfirm={() => trashUser(user.id)}
+                onTrashed={load}
+              />
+            )}
+          </div>
+        )}
       </div>
 
       <EditUserDialog
@@ -175,6 +242,12 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 <DetailRow label="Last updated" value={
                   user.updated_at ? formatDateTime(user.updated_at) : null
                 } />
+                {user.deleted_at && (
+                  <>
+                    <DetailRow label="Trashed" value={formatDateTime(user.deleted_at)} />
+                    <DetailRow label="Trash reason" value={deletionReasonLabel(user.deletion_reason)} />
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -190,7 +263,11 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                   user.support_access_until ? formatDateTime(user.support_access_until) : null
                 } />
 
-                {supportAccess ? (
+                {trashed ? (
+                  <p className="text-muted-foreground text-sm">
+                    Impersonation is unavailable while the user is trashed.
+                  </p>
+                ) : supportAccess ? (
                   <>
                     <p className="text-muted-foreground text-sm">
                       This user granted support access, so you can sign in as them.
@@ -266,6 +343,11 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                           >
                             {tenant.name}
                           </Link>
+                          {tenant.deleted_at && (
+                            <Badge variant="destructive" className="ml-2">
+                              Trashed
+                            </Badge>
+                          )}
                         </TableCell>
                         <TableCell>
                           {tenant.role ? (

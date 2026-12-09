@@ -1,9 +1,12 @@
+import type { DeletionReason } from '@/lib/deletionReason';
+
 import type { BillingProvider, PlanLimit, PlanMonthlyLimit } from '@/api/admin/subscriptions/types';
 
 export interface TenantOwner {
   id: string;
   firstname: string;
   email: string;
+  deleted_at?: string | null;
 }
 
 export interface TenantMember {
@@ -68,8 +71,7 @@ export interface Tenant {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  /** Soft-deleted by the inactivity cleanup rather than by its owner. */
-  deleted_for_inactivity: boolean;
+  deletion_reason: DeletionReason | null;
 }
 
 /** Served only by the billing endpoint, which audit-logs every read. */

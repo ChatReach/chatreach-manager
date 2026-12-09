@@ -40,6 +40,12 @@ export const updateTenant = (id: string, data: UpdateTenantPayload) =>
     body: JSON.stringify(data),
   });
 
+export const trashTenant = (id: string) =>
+  fetchClient<Tenant>(API_ROUTES.ADMIN.TENANT(id), { method: 'DELETE' });
+
+export const restoreTenant = (id: string) =>
+  fetchClient<Tenant>(API_ROUTES.ADMIN.TENANT_RESTORE(id), { method: 'POST' });
+
 export const updateTenantBetaAccess =(id: string, data: UpdateBetaAccessPayload) =>
   fetchClient<Tenant>(API_ROUTES.ADMIN.TENANT_BETA_ACCESS(id), {
     method: 'PATCH',

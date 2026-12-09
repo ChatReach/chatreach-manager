@@ -9,7 +9,8 @@ import { formatDateTime } from '@/lib/utils';
 
 interface Props {
   tenant: Tenant;
-  onManage: () => void;
+  /** Leave out to hide the manage button, e.g. while the workspace is trashed. */
+  onManage?: () => void;
 }
 
 export function TrialSection({ tenant, onManage }: Props) {
@@ -30,7 +31,7 @@ export function TrialSection({ tenant, onManage }: Props) {
           )}
           {tenant.trial_extended_at && <Badge variant="secondary">Extended</Badge>}
         </div>
-        {!tenant.is_subscribed && (
+        {!tenant.is_subscribed && onManage && (
           <Button variant="outline" size="sm" onClick={onManage}>
             Manage Trial
           </Button>

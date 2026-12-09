@@ -15,9 +15,10 @@ interface Props {
   status: BetaAccessStatus;
   requestedAt: string | null;
   onChanged: () => void;
+  readOnly?: boolean;
 }
 
-export function BetaAccessCard({ tenantId, status, requestedAt, onChanged }: Props) {
+export function BetaAccessCard({ tenantId, status, requestedAt, onChanged, readOnly = false }: Props) {
   const [busy, setBusy] = useState(false);
   const badge = BETA_ACCESS_STATUS_BADGE[status];
 
@@ -50,7 +51,7 @@ export function BetaAccessCard({ tenantId, status, requestedAt, onChanged }: Pro
           </span>
         </div>
 
-        {(status === 'pending' || status === 'not_requested' || status === 'denied') && (
+        {!readOnly && (status === 'pending' || status === 'not_requested' || status === 'denied') && (
           <div className="flex gap-2">
             <Button size="sm" disabled={busy} onClick={() => updateStatus('approved')}>
               Approve
@@ -68,7 +69,7 @@ export function BetaAccessCard({ tenantId, status, requestedAt, onChanged }: Pro
           </div>
         )}
 
-        {status === 'approved' && (
+        {!readOnly && status === 'approved' && (
           <div className="flex gap-2">
             <Button size="sm" variant="destructive" disabled={busy} onClick={() => updateStatus('denied')}>
               Revoke Access

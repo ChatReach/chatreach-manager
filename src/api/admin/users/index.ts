@@ -23,6 +23,14 @@ export const updateUser = (id: string, data: UpdateUserPayload) =>
     body: JSON.stringify(data),
   });
 
+/** Also trashes the workspaces the user is the only member of. */
+export const trashUser = (id: string) =>
+  fetchClient<AdminUser>(API_ROUTES.ADMIN.USER(id), { method: 'DELETE' });
+
+/** Also restores the workspaces that were trashed along with the user. */
+export const restoreUser = (id: string) =>
+  fetchClient<AdminUser>(API_ROUTES.ADMIN.USER_RESTORE(id), { method: 'POST' });
+
 export const sendPasswordResetEmail = (id: string) =>
   fetchClient<{ status: string }>(API_ROUTES.ADMIN.USER_SEND_PASSWORD_RESET(id), {
     method: 'POST',

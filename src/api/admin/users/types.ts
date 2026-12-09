@@ -1,3 +1,5 @@
+import type { DeletionReason } from '@/lib/deletionReason';
+
 export type UserLocale = 'en' | 'nl';
 
 export const USER_LOCALE_LABELS: Record<UserLocale, string> = {
@@ -21,6 +23,9 @@ export interface AdminUserTenant {
   id: string;
   name: string;
   role: string | null;
+  users_count?: number;
+  is_subscribed?: boolean;
+  deleted_at?: string | null;
 }
 
 export interface AdminUser {
@@ -48,6 +53,7 @@ export interface AdminUser {
   updated_at?: string;
   last_activity_at?: string | null;
   deleted_at: string | null;
+  deletion_reason?: DeletionReason | null;
 }
 
 export interface StartImpersonationResponse {

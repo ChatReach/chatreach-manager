@@ -9,6 +9,7 @@ import Pagination from '@/components/common/Pagination';
 import SearchInput from '@/components/common/SearchInput';
 import SortableHead, { sortParam, type Sort } from '@/components/common/SortableHead';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { deletionReasonLabel } from '@/lib/deletionReason';
 import { formatDateTime } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,12 +36,12 @@ export default function UsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<Sort | null>(null);
-  const [showDeleted, setShowDeleted] = useState(false);
+  const [showTrashed, setShowTrashed] = useState(false);
   const debouncedSearch = useDebouncedValue(search);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, sort, showDeleted]);
+  }, [debouncedSearch, sort, showTrashed]);
 
   useEffect(() => {
     setLoading(true);
@@ -49,7 +50,7 @@ export default function UsersPage() {
       'page[size]': pageSize,
       search: debouncedSearch,
       sort: sortParam(sort),
-      ...(showDeleted && { trashed: 'only' }),
+      ...(showTrashed && { trashed: 'only' }),
     })
       .then((res) => {
         setUsers(res.data);
@@ -58,7 +59,7 @@ export default function UsersPage() {
       })
       .catch((err) => setError(err.message ?? 'Failed to load users.'))
       .finally(() => setLoading(false));
-  }, [page, pageSize, debouncedSearch, sort, showDeleted]);
+  }, [page, pageSize, debouncedSearch, sort, showTrashed]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -79,12 +80,12 @@ export default function UsersPage() {
           className="max-w-sm"
         />
         <Tabs
-          value={showDeleted ? 'deleted' : 'active'}
-          onValueChange={(value) => setShowDeleted(value === 'deleted')}
+          value={showTrashed ? 'trashed' : 'active'}
+          onValueChange={(value) => setShowTrashed(value === 'trashed')}
         >
           <TabsList>
             <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="deleted">Deleted</TabsTrigger>
+            <TabsTrigger value="trashed">Trashed</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -99,8 +100,8 @@ export default function UsersPage() {
               <TableHead>Support access</TableHead>
               <SortableHead column="created_at" sort={sort} onSortChange={setSort}>Joined</SortableHead>
               <SortableHead column="last_activity_at" sort={sort} onSortChange={setSort}>Last active</SortableHead>
-              {showDeleted ? (
-                <SortableHead column="deleted_at" sort={sort} onSortChange={setSort}>Deleted</SortableHead>
+              {showTrashed ? (
+                <SortableHead column="deleted_at" sort={sort} onSortChange={setSort}>Trashed</SortableHead>
               ) : (
                 <TableHead />
               )}
@@ -127,8 +128,8 @@ export default function UsersPage() {
               users.map((user) => (
                 <TableRow
                   key={user.id}
-                  className={user.deleted_at ? undefined : 'cursor-pointer'}
-                  onClick={user.deleted_at ? undefined : () => router.push(APP_ROUTES.USER(user.id))}
+                  className="cursor-pointer"
+                  onClick={() => router.push(APP_ROUTES.USER(user.id))}
                 >
                   <TableCell className="font-medium">
                     <span className="flex items-center gap-2">
@@ -152,8 +153,11 @@ export default function UsersPage() {
                     {user.last_activity_at ? formatDateTime(user.last_activity_at) : '—'}
                   </TableCell>
                   {user.deleted_at ? (
-                    <TableCell className="text-muted-foreground text-sm">
-                      {formatDateTime(user.deleted_at)}
+                    <TableCell className="text-sm">
+                      <div className="text-muted-foreground">{formatDateTime(user.deleted_at)}</div>
+                      {user.deletion_reason && (
+                        <Badge variant="outline">{deletionReasonLabel(user.deletion_reason)}</Badge>
+                      )}
                     </TableCell>
                   ) : (
                     <TableCell onClick={(e) => e.stopPropagation()}>

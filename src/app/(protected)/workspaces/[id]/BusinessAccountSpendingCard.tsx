@@ -21,6 +21,7 @@ interface Props {
   tenantId: string;
   businessAccounts: TenantBusinessAccount[];
   onChanged: () => void;
+  readOnly?: boolean;
 }
 
 const formatMoney = (amount: number, currency: string | null) =>
@@ -30,10 +31,12 @@ function SpendingLimitRow({
   tenantId,
   businessAccount,
   onChanged,
+  readOnly,
 }: {
   tenantId: string;
   businessAccount: TenantBusinessAccount;
   onChanged: () => void;
+  readOnly: boolean;
 }) {
   const [limit, setLimit] = useState(
     businessAccount.monthly_spending_limit != null ? String(businessAccount.monthly_spending_limit) : '',
@@ -79,19 +82,27 @@ function SpendingLimitRow({
             placeholder="No limit"
             className="h-8 w-32"
             value={limit}
+            disabled={readOnly}
             onChange={(event) => setLimit(event.target.value)}
             aria-label={`Monthly spending limit of ${businessAccount.name ?? businessAccount.messaging_account_id}`}
           />
-          <Button size="sm" variant="outline" disabled={busy || !isChanged} onClick={save}>
-            Save
-          </Button>
+          {!readOnly && (
+            <Button size="sm" variant="outline" disabled={busy || !isChanged} onClick={save}>
+              Save
+            </Button>
+          )}
         </div>
       </TableCell>
     </TableRow>
   );
 }
 
-export function BusinessAccountSpendingCard({ tenantId, businessAccounts, onChanged }: Props) {
+export function BusinessAccountSpendingCard({
+  tenantId,
+  businessAccounts,
+  onChanged,
+  readOnly = false,
+}: Props) {
   return (
     <Card>
       <CardHeader>
@@ -116,6 +127,7 @@ export function BusinessAccountSpendingCard({ tenantId, businessAccounts, onChan
                   tenantId={tenantId}
                   businessAccount={businessAccount}
                   onChanged={onChanged}
+                  readOnly={readOnly}
                 />
               ))}
             </TableBody>

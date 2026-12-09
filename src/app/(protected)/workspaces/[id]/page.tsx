@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { use } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { getTenant, getTenantBilling } from '@/api/admin/tenants';
+import { getTenant, getTenantBilling, restoreTenant, trashTenant } from '@/api/admin/tenants';
 import type { Tenant } from '@/api/admin/tenants/types';
 import { RevealGate } from '@/components/RevealGate';
+import { TrashDialog } from '@/components/trash/TrashDialog';
+import { TrashedBanner } from '@/components/trash/TrashedBanner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +26,7 @@ import {
 } from '@/components/ui/table';
 import { BETA_ACCESS_ENABLED } from '@/lib/betaAccess';
 import { BILLING_PROVIDER_LABEL } from '@/lib/billingProvider';
+import { deletionReasonLabel } from '@/lib/deletionReason';
 import { formatDateTime } from '@/lib/utils';
 import { APP_ROUTES } from '@/constants/routes';
 import { BetaAccessCard } from './BetaAccessCard';
@@ -111,6 +114,9 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
 
   if (!tenant) return null;
 
+  const trashed = !!tenant.deleted_at;
+  const ownerTrashed = !!tenant.owner?.deleted_at;
+
   return (
     <div className="flex flex-col gap-6">
       <Link
@@ -121,17 +127,50 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
         Back to Workspaces
       </Link>
 
+      {tenant.deleted_at && (
+        <TrashedBanner
+          subject="workspace"
+          deletedAt={tenant.deleted_at}
+          reason={tenant.deletion_reason}
+          onRestore={() => restoreTenant(tenant.id)}
+          onRestored={loadTenant}
+        >
+          {ownerTrashed && (
+            <p>
+              The owner{' '}
+              <Link href={APP_ROUTES.USER(tenant.owner.id)} className="font-medium">
+                {tenant.owner.firstname}
+              </Link>{' '}
+              is trashed too. Restore the owner first.
+            </p>
+          )}
+        </TrashedBanner>
+      )}
+
       <div className="flex items-center gap-3 flex-wrap">
         <h1 className="text-2xl font-semibold">{tenant.name}</h1>
         <Badge variant="outline" className="font-mono text-xs">
           {tenant.reference}
         </Badge>
-        {tenant.deleted_at && (
-          <Badge variant="destructive">Deleted</Badge>
+        {trashed && <Badge variant="destructive">Trashed</Badge>}
+        {!trashed && (
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              Edit
+            </Button>
+            <TrashDialog
+              title={`Trash ${tenant.name}`}
+              description="Its members can no longer open this workspace. You can restore it from the trash later."
+              blockedReason={
+                tenant.is_subscribed &&
+                'This workspace has an active subscription. Cancel it before trashing the workspace.'
+              }
+              successMessage="The workspace has been moved to the trash."
+              onConfirm={() => trashTenant(tenant.id)}
+              onTrashed={loadTenant}
+            />
+          </div>
         )}
-        <Button variant="outline" size="sm" className="ml-auto" onClick={() => setEditOpen(true)}>
-          Edit
-        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -160,9 +199,12 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
               <DetailRow label="Stripe ID" value={tenant.stripe_id} />
               <DetailRow label="Created" value={formatDateTime(tenant.created_at)} />
               <DetailRow label="Updated" value={formatDateTime(tenant.updated_at)} />
-              <DetailRow label="Deleted" value={
-                tenant.deleted_at ? formatDateTime(tenant.deleted_at) : null
-              } />
+              {tenant.deleted_at && (
+                <>
+                  <DetailRow label="Trashed" value={formatDateTime(tenant.deleted_at)} />
+                  <DetailRow label="Trash reason" value={deletionReasonLabel(tenant.deletion_reason)} />
+                </>
+              )}
             </CardContent>
           </Card>
 
@@ -177,6 +219,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
               status={tenant.beta_access_status}
               requestedAt={tenant.beta_access_requested_at}
               onChanged={loadTenant}
+              readOnly={trashed}
             />
           </div>
         )}
@@ -187,9 +230,11 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">Subscription</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setManageOpen(true)}>
-                Manage Subscription
-              </Button>
+              {!trashed && (
+                <Button variant="outline" size="sm" onClick={() => setManageOpen(true)}>
+                  Manage Subscription
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -212,7 +257,10 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
               } />
               </div>
               <Separator />
-              <TrialSection tenant={tenant} onManage={() => setManageTrialOpen(true)} />
+              <TrialSection
+                tenant={tenant}
+                onManage={trashed ? undefined : () => setManageTrialOpen(true)}
+              />
             </CardContent>
           </Card>
 
@@ -263,6 +311,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
             tenantId={tenant.id}
             businessAccounts={tenant.business_accounts ?? []}
             onChanged={loadTenant}
+            readOnly={trashed}
           />
 
         </div>
