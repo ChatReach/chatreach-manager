@@ -5,6 +5,18 @@ export const USER_LOCALE_LABELS: Record<UserLocale, string> = {
   nl: 'Dutch',
 };
 
+/** Where the user came from when they signed up, sent along by the website's sign-up links. */
+export interface SignupAttribution {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  referrer?: string;
+  landing_page?: string;
+  signup_page?: string;
+}
+
 export interface AdminUserTenant {
   id: string;
   name: string;
@@ -32,6 +44,7 @@ export interface AdminUser {
   email_verified_at?: string | null;
   marketing_unsubscribed_at?: string | null;
   two_factor_enabled?: boolean;
+  signup_attribution?: SignupAttribution | null;
   updated_at?: string;
   last_activity_at?: string | null;
   deleted_at: string | null;
