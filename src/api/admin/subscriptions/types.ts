@@ -23,6 +23,7 @@ export const PLAN_FEATURES = [
   'calendly',
   'remove_touchpoint_widget_branding',
   'ai_assistant',
+  'ai_segments',
 ] as const;
 
 export type PlanFeature = (typeof PLAN_FEATURES)[number];
