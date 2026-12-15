@@ -247,10 +247,7 @@ function CoexistenceSyncSection({ sync }: { sync: CoexistenceSync }) {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <DetailRow label="Contacts synced" value={formatNumber(sync.contacts_synced)} />
-        {sync.completed_at && <DetailRow label="Completed" value={formatDateTime(sync.completed_at)} />}
-      </div>
+      {sync.completed_at && <DetailRow label="Completed" value={formatDateTime(sync.completed_at)} />}
     </Section>
   );
 }

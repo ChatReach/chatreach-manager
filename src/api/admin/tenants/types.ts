@@ -163,7 +163,6 @@ export interface CoexistenceSync {
   status: CoexistenceSyncStatus;
   history_progress: number;
   history_phase: 0 | 1 | 2 | null;
-  contacts_synced: number;
   completed_at: string | null;
 }
 
