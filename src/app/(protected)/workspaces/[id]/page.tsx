@@ -31,25 +31,16 @@ import { formatDateTime } from '@/lib/utils';
 import { APP_ROUTES } from '@/constants/routes';
 import { BetaAccessCard } from './BetaAccessCard';
 import { BusinessAccountSpendingCard } from './BusinessAccountSpendingCard';
+import { DetailRow } from './DetailRow';
 import { EditWorkspaceDialog } from './EditWorkspaceDialog';
 import { IntegrationsCard } from './IntegrationsCard';
 import { ManageSubscriptionDialog } from './ManageSubscriptionDialog';
 import { ManageTrialDialog } from './ManageTrialDialog';
 import { OnboardingAnswersCard } from './OnboardingAnswersCard';
 import { StatisticsSection } from './StatisticsSection';
+import { SubscriptionPeriod } from './SubscriptionPeriod';
 import { TrialSection } from './TrialSection';
 import { UsageCard } from './UsageCard';
-
-function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
-        {label}
-      </span>
-      <span className="text-sm">{value ?? <span className="text-muted-foreground">—</span>}</span>
-    </div>
-  );
-}
 
 const TABS = ['overview', 'subscription', 'whatsapp', 'integrations', 'members'] as const;
 
@@ -80,7 +71,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
   const [manageOpen, setManageOpen] = useState(false);
   const [manageTrialOpen, setManageTrialOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [usageVersion, setUsageVersion] = useState(0);
+  const [billingVersion, setBillingVersion] = useState(0);
 
   const loadTenant = () => {
     getTenant(id)
@@ -250,6 +241,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
                   {BILLING_PROVIDER_LABEL[tenant.billing_provider]}
                 </Badge>
               } />
+              {!trashed && <SubscriptionPeriod key={billingVersion} tenantId={tenant.id} />}
               <DetailRow label="Exceeded spending limit" value={
                 tenant.has_exceeded_spending_limit ? (
                   <Badge variant="destructive">Yes</Badge>
@@ -264,7 +256,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
             </CardContent>
           </Card>
 
-          <UsageCard key={usageVersion} tenantId={tenant.id} />
+          <UsageCard key={billingVersion} tenantId={tenant.id} />
 
           <Card>
             <CardHeader>
@@ -384,7 +376,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
         tenant={tenant}
         onChanged={() => {
           loadTenant();
-          setUsageVersion((version) => version + 1);
+          setBillingVersion((version) => version + 1);
         }}
       />
 
@@ -394,7 +386,7 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
         tenantId={tenant.id}
         onChanged={() => {
           loadTenant();
-          setUsageVersion((version) => version + 1);
+          setBillingVersion((version) => version + 1);
         }}
       />
 
