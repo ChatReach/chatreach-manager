@@ -17,7 +17,7 @@ how this fits with the sibling repos (`chatreach-api`, `chatreach-next`, `chatre
   login.
 - `src/api/` — `admin/`, `auth/`, `tenants/` client wrappers calling `chatreach-api`, plus
   `fetchClient.ts` / `cookies.ts`.
-- `src/components/` — `sidebar`, `settings`, `auth`, `webhook-calls`, `common`, `layouts`, `ui`
+- `src/components/` — `sidebar`, `settings`, `auth`, `common`, `layouts`, `ui`
   (shadcn primitives).
 - `src/providers/UserContext.tsx`, `src/hooks`, `src/lib`, `src/constants`.
 

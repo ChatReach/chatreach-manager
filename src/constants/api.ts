@@ -28,10 +28,6 @@ export const API_ROUTES = {
     TENANT_BUSINESS_ACCOUNT_SPENDING_LIMIT: (tenantId: string, businessAccountId: string) =>
       `/admin/tenants/${tenantId}/business-accounts/${businessAccountId}/spending-limit`,
 
-    WEBHOOK_CALLS: '/admin/webhook-calls',
-    WEBHOOK_CALL: (id: string) => `/admin/webhook-calls/${id}`,
-    WEBHOOK_CALL_HEADERS: (id: string) => `/admin/webhook-calls/${id}/headers`,
-
     SUBSCRIPTION_PLANS: '/admin/subscription-plans',
     SUBSCRIPTION_PLAN: (id: string) => `/admin/subscription-plans/${id}`,
     SUBSCRIPTION_PLAN_ADDONS: (planId: string) => `/admin/subscription-plans/${planId}/addons`,
