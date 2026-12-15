@@ -37,6 +37,7 @@ import { IntegrationsCard } from './IntegrationsCard';
 import { ManageSubscriptionDialog } from './ManageSubscriptionDialog';
 import { ManageTrialDialog } from './ManageTrialDialog';
 import { OnboardingAnswersCard } from './OnboardingAnswersCard';
+import { PhoneNumbersCard } from './PhoneNumbersCard';
 import { StatisticsSection } from './StatisticsSection';
 import { SubscriptionPeriod } from './SubscriptionPeriod';
 import { TrialSection } from './TrialSection';
@@ -297,7 +298,9 @@ export default function WorkspaceDetailPage({ params }: { params: Promise<{ id: 
         </div>
         </TabsContent>
 
-        <TabsContent value="whatsapp">
+        <TabsContent value="whatsapp" className="flex flex-col gap-4">
+        <PhoneNumbersCard tenantId={tenant.id} />
+
         <div className="grid gap-4 md:grid-cols-2">
           <BusinessAccountSpendingCard
             tenantId={tenant.id}

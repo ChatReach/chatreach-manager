@@ -129,6 +129,72 @@ export type TenantIntegration = TenantIntegrationBase &
     | { type: 'zapier'; account: { api_key_last_four: string | null } }
   );
 
+export type PhoneNumberHealth = 'AVAILABLE' | 'LIMITED' | 'BLOCKED';
+
+export interface PhoneNumberHealthStatus {
+  can_send_message: PhoneNumberHealth;
+  checked_at: string | null;
+  issues: {
+    entity_type: string | null;
+    can_send_message: PhoneNumberHealth | null;
+    error_code: number | null;
+    description: string | null;
+    solution: string | null;
+  }[];
+  additional_info: string[];
+}
+
+/** Shared by all WhatsApp numbers of the business portfolio. */
+export interface PhoneNumberMessagingLimit {
+  tier: string | null;
+  /** Null when the limit is unlimited or unknown; `tier` tells which. */
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+  resets_at: string | null;
+  /** Meta's answer to the latest request for a higher limit, when it was denied. */
+  eligibility: string | null;
+  eligibility_description: string | null;
+}
+
+export type CoexistenceSyncStatus = 'pending' | 'syncing' | 'completed' | 'declined' | 'failed';
+
+export interface CoexistenceSync {
+  status: CoexistenceSyncStatus;
+  history_progress: number;
+  history_phase: 0 | 1 | 2 | null;
+  contacts_synced: number;
+  completed_at: string | null;
+}
+
+export interface TenantPhoneNumber {
+  id: string;
+  name: string | null;
+  verified_name: string | null;
+  display_phone_number: string | null;
+  name_status: string | null;
+  status: string | null;
+  paused_at: string | null;
+  paused_reason: 'ACCESS_LOST' | 'PARTNER_REMOVED' | null;
+  account_mode: string | null;
+  code_verification_status: string | null;
+  throughput_level: string | null;
+  quality_rating: string | null;
+  messaging_limit: PhoneNumberMessagingLimit | null;
+  health_status: PhoneNumberHealthStatus | null;
+  routing_enabled: boolean;
+  routing_roles: string[];
+  coexistence_sync: CoexistenceSync | null;
+  business_account: {
+    id: string;
+    messaging_account_id: string;
+    name: string | null;
+    disabled_at: string | null;
+    disabled_reason: string | null;
+    business_portfolio: { id: string; business_id: string; name: string | null } | null;
+  } | null;
+}
+
 export interface TenantUsage {
   /** Without a plan the workspace can't add anything that has a limit. */
   has_plan: boolean;

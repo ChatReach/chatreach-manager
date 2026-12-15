@@ -7,6 +7,7 @@ import type {
   TenantBilling,
   TenantBusinessAccount,
   TenantIntegration,
+  TenantPhoneNumber,
   TenantsResponse,
   TenantUsage,
   UpdateBetaAccessPayload,
@@ -30,6 +31,9 @@ export const getTenantActivity = (id: string) =>
 
 export const getTenantIntegrations = (id: string) =>
   fetchClient<TenantIntegration[]>(API_ROUTES.ADMIN.TENANT_INTEGRATIONS(id));
+
+export const getTenantPhoneNumbers = (id: string) =>
+  fetchClient<TenantPhoneNumber[]>(API_ROUTES.ADMIN.TENANT_PHONE_NUMBERS(id));
 
 export const createTenant = (data: CreateTenantPayload) =>
   fetchClient<Tenant>(API_ROUTES.ADMIN.TENANTS, { method: 'POST', body: JSON.stringify(data) });

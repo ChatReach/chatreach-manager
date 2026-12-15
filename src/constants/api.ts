@@ -22,6 +22,7 @@ export const API_ROUTES = {
     TENANT_USAGE: (id: string) => `/admin/tenants/${id}/usage`,
     TENANT_ACTIVITY: (id: string) => `/admin/tenants/${id}/activity`,
     TENANT_INTEGRATIONS: (id: string) => `/admin/tenants/${id}/integrations`,
+    TENANT_PHONE_NUMBERS: (id: string) => `/admin/tenants/${id}/phone-numbers`,
     TENANT_TRIAL: (id: string) => `/admin/tenants/${id}/trial`,
     TENANT_BETA_ACCESS: (id: string) => `/admin/tenants/${id}/beta-access`,
     TENANT_BUSINESS_ACCOUNT_SPENDING_LIMIT: (tenantId: string, businessAccountId: string) =>
