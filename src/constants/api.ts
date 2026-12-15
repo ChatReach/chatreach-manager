@@ -1,10 +1,11 @@
 export const API_ROUTES = {
   AUTH: {
     SESSION: '/session',
-    LOGIN: '/admin/auth/login',
+    GOOGLE_REDIRECT: '/admin/auth/google/redirect',
+    GOOGLE_CALLBACK: '/admin/auth/google/callback',
+    LOCAL_LOGIN: '/admin/auth/login',
     LOGOUT: '/admin/auth/logout',
     USER: '/admin/auth/user',
-    TWO_FACTOR_VERIFY: '/admin/auth/2fa/verify',
   },
   ADMIN: {
     USERS: '/admin/users',

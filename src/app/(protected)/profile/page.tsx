@@ -9,19 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { VALIDATION_REGEX } from '@/constants/validation';
 import { useUser } from '@/providers/UserContext';
 
 type AccountInputs = {
   firstName: string;
   lastName: string;
-  email: string;
-};
-
-type PasswordInputs = {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
 };
 
 const ProfilePage = () => {
@@ -34,25 +26,12 @@ const ProfilePage = () => {
     reset: resetAccount,
   } = useForm<AccountInputs>();
 
-  const {
-    formState: { errors: passwordErrors, isSubmitting: isSavingPassword },
-    handleSubmit: handlePasswordSubmit,
-    register: registerPassword,
-    reset: resetPassword,
-    watch,
-  } = useForm<PasswordInputs>({
-    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
-  });
-
-  const newPassword = watch('newPassword');
-
   useEffect(() => {
     if (!user) return;
 
     resetAccount({
       firstName: user.firstname || '',
       lastName: user.lastname || '',
-      email: user.email || '',
     });
   }, [user, resetAccount]);
 
@@ -62,40 +41,17 @@ const ProfilePage = () => {
   };
 
   const onAccountSubmit: SubmitHandler<AccountInputs> = async (data) => {
-    const emailChanged = data.email !== user?.email;
-
     try {
       await updateUser({
         ...(data.firstName !== user?.firstname && { firstname: data.firstName }),
         ...(data.lastName !== user?.lastname && { lastname: data.lastName }),
-        ...(emailChanged && { email: data.email }),
       });
 
       await refreshUser();
 
-      toast.success(
-        emailChanged
-          ? 'A verification link has been sent to your new email address.'
-          : 'Profile updated successfully.',
-      );
+      toast.success('Profile updated successfully.');
     } catch (error) {
       toast.error((error as Error)?.message || 'Failed to update profile.');
-    }
-  };
-
-  const onPasswordSubmit: SubmitHandler<PasswordInputs> = async (data) => {
-    try {
-      await updateUser({
-        current_password: data.currentPassword,
-        new_password: data.newPassword,
-        new_password_confirmation: data.confirmPassword,
-      });
-
-      await refreshUser();
-      resetPassword({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      toast.success('Password updated successfully.');
-    } catch (error) {
-      toast.error((error as Error)?.message || 'Failed to update password.');
     }
   };
 
@@ -103,7 +59,7 @@ const ProfilePage = () => {
     <div className="flex max-w-2xl flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Profile</h1>
-        <p className="text-muted-foreground text-sm">Manage your account details and security settings.</p>
+        <p className="text-muted-foreground text-sm">Manage your account details.</p>
       </div>
 
       <Card>
@@ -138,22 +94,8 @@ const ProfilePage = () => {
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email address</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                {...registerAccount('email', {
-                  required: 'Email address is required',
-                  validate: (value) => VALIDATION_REGEX.EMAIL.test(value) || 'Invalid email address',
-                })}
-              />
-              {accountErrors.email && <p className="text-destructive text-sm">{accountErrors.email.message}</p>}
-              {user?.pending_email && (
-                <p className="text-muted-foreground text-xs">
-                  Pending verification: <span className="text-foreground">{user.pending_email}</span>. Check that
-                  inbox for a verification link.
-                </p>
-              )}
+              <Input id="email" type="email" value={user?.email ?? ''} readOnly disabled />
+              <p className="text-muted-foreground text-xs">You sign in with this Google account.</p>
             </div>
 
             <div>
@@ -162,86 +104,6 @@ const ProfilePage = () => {
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Password</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form className="flex flex-col gap-4" onSubmit={handlePasswordSubmit(onPasswordSubmit)}>
-            <input type="email" name="username" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="currentPassword">Current password</Label>
-              <Input
-                id="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                {...registerPassword('currentPassword', { required: 'Current password is required' })}
-              />
-              {passwordErrors.currentPassword && (
-                <p className="text-destructive text-sm">{passwordErrors.currentPassword.message}</p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="newPassword">New password</Label>
-              <Input
-                id="newPassword"
-                type="password"
-                autoComplete="new-password"
-                {...registerPassword('newPassword', { required: 'New password is required' })}
-              />
-              {passwordErrors.newPassword && (
-                <p className="text-destructive text-sm">{passwordErrors.newPassword.message}</p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmPassword">Confirm new password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                {...registerPassword('confirmPassword', {
-                  required: 'Please confirm your new password',
-                  validate: (value) => value === newPassword || 'Passwords do not match',
-                })}
-              />
-              {passwordErrors.confirmPassword && (
-                <p className="text-destructive text-sm">{passwordErrors.confirmPassword.message}</p>
-              )}
-            </div>
-
-            <div>
-              <Button type="submit" disabled={isSavingPassword}>
-                {isSavingPassword ? 'Updating...' : 'Update password'}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Two-factor authentication (2FA)</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <p className="text-muted-foreground text-sm">
-            Admin accounts must use two-factor authentication to sign in to the manager. You can set it up and manage
-            your recovery codes in your ChatReach account settings.
-          </p>
-
-          <div>
-            {user?.two_factor_enabled ? (
-              <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">Enabled</span>
-            ) : (
-              <span className="bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-medium">
-                Not enabled
-              </span>
-            )}
-          </div>
         </CardContent>
       </Card>
     </div>

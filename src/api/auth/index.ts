@@ -1,13 +1,14 @@
 import { API_ROUTES } from '@/constants/api';
 import { fetchClient } from '@/api/fetchClient';
-import { LoginParams, LoginResponse, TwoFactorVerifyParams } from '@/api/auth/types';
+import { LocalLoginParams } from '@/api/auth/types';
 
 export const getSession = async () => {
   return await fetchClient(API_ROUTES.AUTH.SESSION);
 };
 
-export const login = async (params: LoginParams) => {
-  return await fetchClient<LoginResponse>(API_ROUTES.AUTH.LOGIN, {
+/** The API only offers this route in local development. */
+export const localLogin = async (params: LocalLoginParams) => {
+  return await fetchClient(API_ROUTES.AUTH.LOCAL_LOGIN, {
     method: 'POST',
     body: JSON.stringify(params),
   });
@@ -16,12 +17,5 @@ export const login = async (params: LoginParams) => {
 export const logout = async () => {
   return await fetchClient(API_ROUTES.AUTH.LOGOUT, {
     method: 'POST',
-  });
-};
-
-export const verifyTwoFactor = async (params: TwoFactorVerifyParams) => {
-  return await fetchClient(API_ROUTES.AUTH.TWO_FACTOR_VERIFY, {
-    method: 'POST',
-    body: JSON.stringify(params),
   });
 };

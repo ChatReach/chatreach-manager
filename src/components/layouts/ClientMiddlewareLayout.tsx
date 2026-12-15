@@ -56,21 +56,7 @@ const ClientMiddlewareLayout = ({ children }: Props) => {
       return;
     }
 
-    const requiresTwoFactorVerification = Boolean(admin?.two_factor_enabled && !admin?.two_factor_verified);
-    const isTwoFactorVerifyRoute = pathname === APP_ROUTES.SIGN_IN_VERIFY;
-
-    if (isTwoFactorVerifyRoute && !admin) {
-      router.replace(APP_ROUTES.SIGN_IN);
-      return;
-    }
-
-    if (requiresTwoFactorVerification && !isTwoFactorVerifyRoute) {
-      const query = new URLSearchParams(returnToParams(currentUrl)).toString();
-      router.replace(query ? `${APP_ROUTES.SIGN_IN_VERIFY}?${query}` : APP_ROUTES.SIGN_IN_VERIFY);
-      return;
-    }
-
-    if (!requiresTwoFactorVerification && admin && isAuthRoute) {
+    if (admin && isAuthRoute) {
       const returnTo = new URLSearchParams(search).get('returnTo');
       router.replace(isSafeReturnTo(returnTo) ? returnTo : APP_ROUTES.HOME);
       return;
