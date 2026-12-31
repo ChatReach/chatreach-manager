@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { getEmailTemplates } from '@/api/admin/email-templates';
 import type { EmailTemplateSummary } from '@/api/admin/email-templates/types';
 import { USER_LOCALE_LABELS } from '@/api/admin/users/types';
@@ -12,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { APP_ROUTES } from '@/constants/routes';
 
 export default function EmailTemplatesPage() {
+  const router = useRouter();
   const [templates, setTemplates] = useState<EmailTemplateSummary[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -60,9 +62,17 @@ export default function EmailTemplatesPage() {
                   </TableRow>
                 ) : (
                   visibleTemplates.map(({ slug, subject, locales }) => (
-                    <TableRow key={slug}>
+                    <TableRow
+                      key={slug}
+                      className="cursor-pointer"
+                      onClick={() => router.push(APP_ROUTES.EMAIL_TEMPLATE(slug))}
+                    >
                       <TableCell className="font-mono text-xs">
-                        <Link href={APP_ROUTES.EMAIL_TEMPLATE(slug)} className="hover:underline">
+                        <Link
+                          href={APP_ROUTES.EMAIL_TEMPLATE(slug)}
+                          className="hover:underline"
+                          onClick={(event) => event.stopPropagation()}
+                        >
                           {slug}
                         </Link>
                       </TableCell>
