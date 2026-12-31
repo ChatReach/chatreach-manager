@@ -9,6 +9,8 @@ export const APP_ROUTES = {
   SUBSCRIPTIONS_PLAN_NEW: '/subscriptions/plans/new',
   SUBSCRIPTIONS_PLAN_EDIT: (id: string) => `/subscriptions/plans/${id}/edit`,
   FEED_WATCHERS: '/feed-watchers',
+  EMAIL_TEMPLATES: '/email-templates',
+  EMAIL_TEMPLATE: (slug: string) => `/email-templates/${slug}`,
   PROFILE: '/profile',
 };
 

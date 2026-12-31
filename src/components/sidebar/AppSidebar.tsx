@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, UserCog, CreditCard, Rss, User, LogOut, Sun, Moon, Monitor } from 'lucide-react';
+import { LayoutDashboard, Users, UserCog, CreditCard, Rss, Mail, User, LogOut, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 import {
@@ -56,6 +56,10 @@ const navGroups = [
   {
     label: 'Integrations',
     items: [{ label: 'Feed Watchers', href: APP_ROUTES.FEED_WATCHERS, icon: Rss }],
+  },
+  {
+    label: 'Emails',
+    items: [{ label: 'Email Templates', href: APP_ROUTES.EMAIL_TEMPLATES, icon: Mail }],
   },
 ];
 

@@ -37,6 +37,9 @@ export const API_ROUTES = {
     FEED_WATCHERS: '/admin/feed-watchers',
     FEED_WATCHER: (id: string) => `/admin/feed-watchers/${id}`,
 
+    EMAIL_TEMPLATES: '/admin/email-templates',
+    EMAIL_TEMPLATE: (slug: string, locale: string) => `/admin/email-templates/${slug}/${locale}`,
+
     TENANT_SUBSCRIPTION: (tenantId: string) => `/admin/tenants/${tenantId}/subscription`,
     TENANT_SUBSCRIPTION_SWITCH_TO_STRIPE: (tenantId: string) =>
       `/admin/tenants/${tenantId}/subscription/switch-to-stripe`,
